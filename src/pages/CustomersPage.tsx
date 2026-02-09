@@ -1,4 +1,14 @@
-const customers = [
+interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  orders: number;
+  spent: string;
+  joined: string;
+  avatar: string;
+}
+
+const customers: Customer[] = [
   { id: 1, name: "Olivia Martin", email: "olivia@email.com", orders: 12, spent: "$1,248.00", joined: "Jan 2025", avatar: "OM" },
   { id: 2, name: "Jackson Lee", email: "jackson@email.com", orders: 7, spent: "$539.00", joined: "Mar 2025", avatar: "JL" },
   { id: 3, name: "Isabella Nguyen", email: "isabella@email.com", orders: 24, spent: "$3,842.00", joined: "Aug 2024", avatar: "IN" },

@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+
+type NotificationKey = "orderUpdates" | "newsletter" | "securityAlerts" | "marketing";
+
+const notificationMeta: Record<NotificationKey, { label: string; description: string }> = {
+  orderUpdates: { label: "Order Updates", description: "Get notified when an order status changes" },
+  newsletter: { label: "Newsletter", description: "Receive our weekly product newsletter" },
+  securityAlerts: { label: "Security Alerts", description: "Important alerts about your account security" },
+  marketing: { label: "Marketing", description: "Promotional emails and special offers" },
+};
 
 export default function SettingsPage() {
   const { user } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
-  const [notifications, setNotifications] = useState({
+  const [notifications, setNotifications] = useState<Record<NotificationKey, boolean>>({
     orderUpdates: true,
     newsletter: false,
     securityAlerts: true,
@@ -13,7 +22,7 @@ export default function SettingsPage() {
   });
   const [saved, setSaved] = useState(false);
 
-  function handleSave(e) {
+  function handleSave(e: FormEvent) {
     e.preventDefault();
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -29,7 +38,6 @@ export default function SettingsPage() {
       </header>
 
       <div className="settings-grid">
-        {/* Profile */}
         <div className="card">
           <h2 className="card-title">Profile</h2>
           <form onSubmit={handleSave} className="settings-form">
@@ -51,22 +59,19 @@ export default function SettingsPage() {
           </form>
         </div>
 
-        {/* Notifications */}
         <div className="card">
           <h2 className="card-title">Notifications</h2>
           <div className="toggle-list">
-            {Object.entries(notifications).map(([key, val]) => (
+            {(Object.keys(notifications) as NotificationKey[]).map((key) => (
               <label key={key} className="toggle-item">
                 <div>
-                  <span className="font-medium">{key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</span>
-                  <p className="text-muted text-sm">
-                    {key === "orderUpdates" && "Get notified when an order status changes"}
-                    {key === "newsletter" && "Receive our weekly product newsletter"}
-                    {key === "securityAlerts" && "Important alerts about your account security"}
-                    {key === "marketing" && "Promotional emails and special offers"}
-                  </p>
+                  <span className="font-medium">{notificationMeta[key].label}</span>
+                  <p className="text-muted text-sm">{notificationMeta[key].description}</p>
                 </div>
-                <div className={`toggle ${val ? "on" : ""}`} onClick={() => setNotifications((n) => ({ ...n, [key]: !val }))}>
+                <div
+                  className={`toggle ${notifications[key] ? "on" : ""}`}
+                  onClick={() => setNotifications((n) => ({ ...n, [key]: !n[key] }))}
+                >
                   <div className="toggle-thumb" />
                 </div>
               </label>
@@ -74,7 +79,6 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* Danger zone */}
         <div className="card card-danger">
           <h2 className="card-title">Danger Zone</h2>
           <p className="text-muted" style={{ marginBottom: "1rem" }}>

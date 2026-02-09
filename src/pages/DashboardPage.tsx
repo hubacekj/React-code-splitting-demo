@@ -1,13 +1,28 @@
 import { useAuth } from "../hooks/useAuth";
 
-const stats = [
+interface Stat {
+  label: string;
+  value: string;
+  change: string;
+  up: boolean;
+}
+
+interface Order {
+  id: string;
+  customer: string;
+  amount: string;
+  status: "Completed" | "Processing" | "Shipped";
+  date: string;
+}
+
+const stats: Stat[] = [
   { label: "Total Revenue", value: "$48,352", change: "+12.5%", up: true },
   { label: "Active Users", value: "2,431", change: "+8.1%", up: true },
   { label: "Conversion Rate", value: "3.24%", change: "-0.4%", up: false },
   { label: "Avg. Order Value", value: "$64.80", change: "+2.3%", up: true },
 ];
 
-const recentOrders = [
+const recentOrders: Order[] = [
   { id: "ORD-7291", customer: "Olivia Martin", amount: "$129.00", status: "Completed", date: "Feb 8, 2026" },
   { id: "ORD-7290", customer: "Jackson Lee", amount: "$39.00", status: "Processing", date: "Feb 8, 2026" },
   { id: "ORD-7289", customer: "Isabella Nguyen", amount: "$299.00", status: "Completed", date: "Feb 7, 2026" },
@@ -23,6 +38,12 @@ const activity = [
   { text: "Inventory alert: 'USB-C Hub' running low", time: "3 hr ago" },
 ];
 
+const statusBadge: Record<Order["status"], string> = {
+  Completed: "badge-success",
+  Processing: "badge-warning",
+  Shipped: "badge-info",
+};
+
 export default function DashboardPage() {
   const { user } = useAuth();
 
@@ -33,24 +54,24 @@ export default function DashboardPage() {
           <h1>Dashboard</h1>
           <p className="text-muted">Welcome back, {user?.name ?? "User"}</p>
         </div>
-        <span className="badge badge-primary">{new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+        <span className="badge badge-primary">
+          {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+        </span>
       </header>
 
-      {/* KPI cards */}
       <div className="grid grid-4">
         {stats.map((s) => (
           <div className="card stat-card" key={s.label}>
             <span className="stat-label">{s.label}</span>
             <span className="stat-value">{s.value}</span>
             <span className={`stat-change ${s.up ? "up" : "down"}`}>
-              {s.up ? "↑" : "↓"} {s.change}
+              {s.up ? "\u2191" : "\u2193"} {s.change}
             </span>
           </div>
         ))}
       </div>
 
       <div className="grid grid-2-1">
-        {/* Recent orders */}
         <div className="card">
           <h2 className="card-title">Recent Orders</h2>
           <table className="table">
@@ -70,9 +91,7 @@ export default function DashboardPage() {
                   <td>{o.customer}</td>
                   <td>{o.amount}</td>
                   <td>
-                    <span className={`badge badge-${o.status === "Completed" ? "success" : o.status === "Processing" ? "warning" : "info"}`}>
-                      {o.status}
-                    </span>
+                    <span className={`badge ${statusBadge[o.status]}`}>{o.status}</span>
                   </td>
                   <td className="text-muted">{o.date}</td>
                 </tr>
@@ -81,7 +100,6 @@ export default function DashboardPage() {
           </table>
         </div>
 
-        {/* Activity feed */}
         <div className="card">
           <h2 className="card-title">Activity</h2>
           <ul className="activity-list">

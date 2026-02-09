@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
@@ -6,12 +6,12 @@ export default function LoginPage() {
   const { login, isLoading, error } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? "/";
 
   const [email, setEmail] = useState("jane@acme.io");
   const [password, setPassword] = useState("password");
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const ok = await login(email, password);
     if (ok) navigate(from, { replace: true });

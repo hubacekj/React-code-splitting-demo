@@ -1,8 +1,9 @@
-import { createContext, useCallback, useMemo, useState } from "react";
+import { createContext, useCallback, useMemo, useState, type ReactNode } from "react";
+import type { AuthContextValue, User } from "../types";
 
-export const AuthContext = createContext(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
-const MOCK_USER = {
+const MOCK_USER: User = {
   id: "usr_1a2b3c",
   name: "Jane Cooper",
   email: "jane@acme.io",
@@ -12,19 +13,18 @@ const MOCK_USER = {
 
 const FAKE_DELAY_MS = 800;
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(() => {
     const stored = sessionStorage.getItem("auth_user");
-    return stored ? JSON.parse(stored) : null;
+    return stored ? (JSON.parse(stored) as User) : null;
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
     setError(null);
 
-    // Simulate network request
     await new Promise((r) => setTimeout(r, FAKE_DELAY_MS));
 
     if (email === "jane@acme.io" && password === "password") {
