@@ -9,7 +9,7 @@ import { lazy, type ComponentType } from "react";
  */
 export function lazyWithDelay<T extends ComponentType<unknown>>(
   factory: () => Promise<{ default: T }>,
-  ms = 1000,
+  ms = 1500,
 ) {
   return lazy(() =>
     Promise.all([factory(), new Promise((r) => setTimeout(r, ms))]).then(
