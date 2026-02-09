@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 // import { prefetchRoute } from "../App";
 
@@ -20,6 +19,8 @@ const navItems: NavItem[] = [
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const navigation = useNavigation();
+  const isLoading = navigation.state === "loading";
 
   function handleLogout() {
     logout();
@@ -50,10 +51,10 @@ export default function Layout() {
               end={item.to === "/"}
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
               // ── Prefetch on hover ─────────────────────────────
-              // Uncomment the line below to eagerly load the route
-              // chunk when the user hovers over a nav link. This
-              // fires the dynamic import() ahead of time so the
-              // module is already cached when they click.
+              // Uncomment the line below (and the import at the top)
+              // to eagerly load the route chunk when the user hovers
+              // a nav link.  The chunk is fetched + cached so clicking
+              // navigates instantly — no loading spinner at all.
               // onMouseEnter={() => prefetchRoute(item.to)}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -81,9 +82,14 @@ export default function Layout() {
       </aside>
 
       <main className="main-content">
-        <Suspense fallback={<div className="page-loading"><div className="loading-spinner" /><p>Loading page…</p></div>}>
+        {isLoading ? (
+          <div className="page-loading">
+            <div className="loading-spinner" />
+            <p>Loading page…</p>
+          </div>
+        ) : (
           <Outlet />
-        </Suspense>
+        )}
       </main>
     </div>
   );
