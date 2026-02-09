@@ -485,6 +485,37 @@ code { font-family: "SF Mono", "Fira Code", "Fira Mono", monospace; font-size: 0
 .toggle.on .toggle-thumb { transform: translateX(20px); }
 
 /* ============================================================
+   Error boundary
+   ============================================================ */
+.error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background: var(--bg);
+}
+.error-boundary-card {
+  text-align: center;
+  max-width: 420px;
+}
+.error-boundary-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--error-bg);
+  color: var(--error);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.error-boundary-card h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.error-boundary-card p { margin-bottom: 1.5rem; }
+
+/* ============================================================
    404
    ============================================================ */
 .not-found {
