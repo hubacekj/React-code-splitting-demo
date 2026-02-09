@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+// import { prefetchRoute } from "../App";
 
 interface NavItem {
   to: string;
@@ -48,6 +49,12 @@ export default function Layout() {
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              // ── Prefetch on hover ─────────────────────────────
+              // Uncomment the line below to eagerly load the route
+              // chunk when the user hovers over a nav link. This
+              // fires the dynamic import() ahead of time so the
+              // module is already cached when they click.
+              // onMouseEnter={() => prefetchRoute(item.to)}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d={item.icon} />

@@ -7,15 +7,31 @@ import Layout from "./components/Layout";
 import LoadingFallback from "./components/LoadingFallback";
 import { lazyWithDelay } from "./utils/lazyWithDelay";
 
-// Code-split every route — each page becomes its own chunk.
-// lazyWithDelay adds an artificial 1 s pause so the Suspense
-// fallback spinner is clearly visible during navigation.
+// ─── Route import factories ────────────────────────────────────
+// Stored as named functions so they can be called again for prefetching.
+const pageImports = {
+  "/": () => import("./pages/DashboardPage"),
+  "/products": () => import("./pages/ProductsPage"),
+  "/customers": () => import("./pages/CustomersPage"),
+  "/analytics": () => import("./pages/AnalyticsPage"),
+  "/settings": () => import("./pages/SettingsPage"),
+} as const;
+
+/** Call this with a route path to eagerly load its chunk. */
+export function prefetchRoute(path: string) {
+  const factory = pageImports[path as keyof typeof pageImports];
+  factory?.();
+}
+
+// ─── Lazy components (with artificial delay for demo) ──────────
+// Each page is code-split into its own chunk. The 1.5 s simulated delay
+// makes the Suspense spinner visible on the first load of each route.
 const LoginPage = lazyWithDelay(() => import("./pages/LoginPage"));
-const DashboardPage = lazyWithDelay(() => import("./pages/DashboardPage"));
-const ProductsPage = lazyWithDelay(() => import("./pages/ProductsPage"));
-const CustomersPage = lazyWithDelay(() => import("./pages/CustomersPage"));
-const AnalyticsPage = lazyWithDelay(() => import("./pages/AnalyticsPage"));
-const SettingsPage = lazyWithDelay(() => import("./pages/SettingsPage"));
+const DashboardPage = lazyWithDelay(pageImports["/"]);
+const ProductsPage = lazyWithDelay(pageImports["/products"]);
+const CustomersPage = lazyWithDelay(pageImports["/customers"]);
+const AnalyticsPage = lazyWithDelay(pageImports["/analytics"]);
+const SettingsPage = lazyWithDelay(pageImports["/settings"]);
 const NotFoundPage = lazyWithDelay(() => import("./pages/NotFoundPage"));
 
 export default function App() {

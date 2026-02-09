@@ -2,10 +2,12 @@ import { lazy, type ComponentType } from "react";
 
 /**
  * Wraps React.lazy with an artificial delay so the Suspense fallback
- * is always visible for at least `ms` milliseconds.
+ * is visible for at least `ms` milliseconds on the initial chunk load.
  *
- * In production you'd remove this — it exists purely to demonstrate
- * the loading state during code-split chunk fetches.
+ * Once loaded, React.lazy caches the module — subsequent renders
+ * of the same component resolve instantly (no repeated delay).
+ *
+ * In production you'd use plain `React.lazy` instead.
  */
 export function lazyWithDelay<T extends ComponentType<unknown>>(
   factory: () => Promise<{ default: T }>,
